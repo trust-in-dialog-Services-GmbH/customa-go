@@ -36,6 +36,20 @@ func Test_customa_SegmentAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test SegmentAPIService SegmentCalculationsGetV4", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var project string
+
+		resp, httpRes, err := apiClient.SegmentAPI.SegmentCalculationsGetV4(context.Background(), project).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test SegmentAPIService SegmentGroupsGetV4", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test

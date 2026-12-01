@@ -2,7 +2,7 @@ openapi: 3.0.0
 info:
   description: E-Commerce BI & CRM Tool
   title: Customa
-  version: 4.1.0
+  version: 4.2.0
 servers:
 - description: Customa
   url: https://www.customa.biz/
@@ -2250,8 +2250,22 @@ paths:
       description: |-
         Returns an array of customer segments with their RFM metrics (Recency, Frequency, Monetary)
         and lifetime value data for customer segmentation and analysis.
+
+        A project can have one segment calculation per sales channel, each with its own raster. Pass
+        the marketplace query parameter to select one; without it the default calculation is returned,
+        which is also the answer for a channel that has no calculation of its own. The available
+        values are listed by GET /api/v4/segment/{project}/calculations.
       operationId: segments_get_v4
       parameters:
+      - description: Sales channel key of the segment calculation. Omit for the default
+          calculation.
+        explode: true
+        in: query
+        name: marketplace
+        required: false
+        schema:
+          type: string
+        style: form
       - explode: false
         in: path
         name: project
@@ -2274,8 +2288,20 @@ paths:
       - segment
   /api/v4/segment/{project}/definition:
     get:
+      description: |-
+        Pass the marketplace query parameter to read the definition of one sales channel's
+        calculation; without it the default calculation is returned.
       operationId: definition_get_v4
       parameters:
+      - description: Sales channel key of the segment calculation. Omit for the default
+          calculation.
+        explode: true
+        in: query
+        name: marketplace
+        required: false
+        schema:
+          type: string
+        style: form
       - explode: false
         in: path
         name: project
@@ -2296,14 +2322,57 @@ paths:
       summary: Returns Customer Segment Data.
       tags:
       - segment
+  /api/v4/segment/{project}/calculations:
+    get:
+      description: |-
+        A project can have one calculation per sales channel plus a default calculation, and each has
+        its own raster. The same segment value means something different in each of them, so a client
+        must always evaluate a segment together with its calculation. The Marketplace value of an
+        entry is what the other segment endpoints accept as their marketplace query parameter.
+      operationId: segment_calculations_get_v4
+      parameters:
+      - explode: false
+        in: path
+        name: project
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SegmentCalculationList"
+          description: The result.
+      security:
+      - apiV4Token: []
+        apiV4BasicAuth: []
+      summary: Returns the segment calculations of a project.
+      tags:
+      - segment
   /api/v4/segment/{project}/groups:
     get:
       description: |-
         Which segments belong to new or regular customers depends on the segment definition of the project. The client
         assigns customers to these groups using their segment. Customers without a calculated segment have an empty
         segment and are part of neither list.
+
+        The split is derived from one calculation's raster, so it only applies to customers of that calculation. Pass
+        the marketplace query parameter to select one; without it the default calculation is returned. A client that
+        evaluates customers across several sales channels needs one call per entry of
+        GET /api/v4/segment/{project}/calculations.
       operationId: segment_groups_get_v4
       parameters:
+      - description: Sales channel key of the segment calculation. Omit for the default
+          calculation.
+        explode: true
+        in: query
+        name: marketplace
+        required: false
+        schema:
+          type: string
+        style: form
       - explode: false
         in: path
         name: project
@@ -6552,6 +6621,53 @@ components:
       - Monetary
       - Recency
       title: Segment Definition
+      type: object
+    SegmentCalculation:
+      example:
+        IsDefault: true
+        Marketplace: Marketplace
+        default: true
+        Name: Name
+      properties:
+        Marketplace:
+          title: Sales channel key of this calculation. Empty for the default calculation.
+          type: string
+        Name:
+          title: Display name of the calculation.
+          type: string
+        IsDefault:
+          title: "True for the default calculation, which applies to every sales channel\
+            \ without its own one."
+          type: boolean
+        default:
+          type: boolean
+      required:
+      - IsDefault
+      - Marketplace
+      - Name
+      - default
+      type: object
+    SegmentCalculationList:
+      example:
+        Calculations:
+        - IsDefault: true
+          Marketplace: Marketplace
+          default: true
+          Name: Name
+        - IsDefault: true
+          Marketplace: Marketplace
+          default: true
+          Name: Name
+      properties:
+        Calculations:
+          items:
+            $ref: "#/components/schemas/SegmentCalculation"
+          title: |-
+            All segment calculations of the project. Use the Marketplace value as the marketplace query
+            parameter of the other segment endpoints.
+          type: array
+      required:
+      - Calculations
       type: object
     SegmentGroupsV4:
       description: Segments of new and regular customers.

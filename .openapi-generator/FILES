@@ -112,6 +112,8 @@ docs/Salutation.md
 docs/SearchRequest.md
 docs/Segment.md
 docs/SegmentAPI.md
+docs/SegmentCalculation.md
+docs/SegmentCalculationList.md
 docs/SegmentCondition.md
 docs/SegmentDefinition.md
 docs/SegmentGroupsV4.md
@@ -230,6 +232,8 @@ model_receipt_v4_patch.go
 model_salutation.go
 model_search_request.go
 model_segment.go
+model_segment_calculation.go
+model_segment_calculation_list.go
 model_segment_condition.go
 model_segment_definition.go
 model_segment_groups_v4.go
